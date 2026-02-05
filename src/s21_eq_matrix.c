@@ -1,4 +1,3 @@
-#include<stdio.h>
 #include"s21_matrix.h"
 #include<math.h>
 
