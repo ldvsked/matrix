@@ -1,5 +1,6 @@
 #include"s21_matrix.h"
 #include<stdio.h>
+#include<stdlib.h>
 
 int s21_create_matrix(int rows, int columns, matrix_t *result){
     int flag = 0;
@@ -29,9 +30,3 @@ int s21_create_matrix(int rows, int columns, matrix_t *result){
     return flag;
 }
 
-void s21_remove_matrix(matrix_t *A) {
-    free(A -> matrix[0]);
-    free(A -> matrix);
-    A -> rows = 0;
-    A -> columns = 0;
-}
