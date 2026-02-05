@@ -5,7 +5,7 @@ int s21_sum_matrix(matrix_t *A, matrix_t *B, matrix_t *result){
     if (correct_matrix(A)|| correct_matrix(B)) {
         flag = 1;
     }
-    if (flag || eq_sizes(A, B)) {
+    if (!flag && eq_sizes(A, B)) {
         flag = 2;
     }
     if (!flag) {

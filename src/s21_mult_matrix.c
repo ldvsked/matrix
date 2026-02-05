@@ -5,7 +5,7 @@ int s21_mult_matrix(matrix_t *A, matrix_t *B, matrix_t *result){
     if (correct_matrix(A) || correct_matrix(B)) {
         flag = 1;
     }
-    if (A -> columns != B -> rows) {
+    if (!flag && A -> columns != B -> rows) {
         flag = 2;
     }
     if (!flag) {
