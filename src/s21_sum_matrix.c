@@ -9,7 +9,7 @@ int s21_sum_matrix(matrix_t *A, matrix_t *B, matrix_t *result){
         flag = 2;
     }
     if (!flag) {
-        s21_create_matrix(A -> rows, A -> columns, result);
+        flag = s21_create_matrix(A -> rows, A -> columns, result);
     }
     for (int i = 0; !flag && i < result -> rows; i++) {
         for (int j = 0; !flag && j < result -> columns; j++) {
