@@ -2,32 +2,33 @@
 #include<math.h>
 #include<stdio.h>
 
-int det_next_row_without_column(matrix_t *A, int *pat, int row, int count){
+double det_upper_row_without_column(matrix_t *A, int *pat_c, int crossed_row, int row, int count){
     double result = 0;
     int flag = 0;
     int count_crossed = 0;
+    if (row == crossed_row) {
+        row++;
+    }
+
     for (int j = 0 ; !flag && j < A->columns; j++){
-        if (pat[j] && count == 1){
-            // printf("1: %lf\n", A->matrix[row][j]);
+        if (pat_c[j] && count == 1){
             result = A->matrix[row][j];
             flag = 1;
         }
-        if (pat[j] && count != 1){
-            // printf("%lf\n", A->matrix[row][j]);
-            pat[j] = 0; // вычеркнули стобец
+        if (pat_c[j] && count != 1){
+            pat_c[j] = 0; // вычеркнули стобец
             int pow = 1;
             if ((j - count_crossed) % 2 != 0){ // всегда по верхней строке
                 pow = -1;
             }
-            double plus = pow * A->matrix[row][j] * det_next_row_without_column(A, pat, row + 1, count - 1);
+            double plus = pow * A->matrix[row][j] * det_upper_row_without_column(A, pat_c, crossed_row, row + 1, count - 1);
             result += plus;
-            // printf("plus: %lf\n", plus);
-            pat[j] = 1; // вернули столбец
+            pat_c[j] = 1; // вернули столбец
         }  else {
             count_crossed++;
         }
     }
-    // printf("res: %f\n", result);
+
     return result;
 }
 
@@ -42,11 +43,21 @@ int s21_calc_complements(matrix_t *A, matrix_t *result){
     if (!flag){
         flag = s21_create_matrix(A->rows, A->columns, result);
     }
-    int pat[A->columns];
-    for (int i = 0; i < A->columns; i++){
-        pat[i] = 1;
+    int pat_c[A->columns];
+    for (int i = 0; !flag && i < A->columns; i++){
+        pat_c[i] = 1;
+    };
+    for (int i = 0; !flag && i < A->rows; i++) {
+        for (int j = 0; j < A->columns; j++) {
+            pat_c[j] = 0;
+            int pow = 1;
+            if ((i + j) % 2) {
+                pow = -1;
+            }
+            result->matrix[i][j] = pow * det_upper_row_without_column(A, pat_c, i, 0, A->columns - 1);
+            pat_c[j] = 1;
+        }
     }
-    double det = det_next_row_without_column(A, pat, 0, A->columns);
-    printf("%lf\n", det);
     return flag;
 }
+
