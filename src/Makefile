@@ -2,7 +2,7 @@ CFLAGS = -Werror -Wextra -Wall
 GCC = gcc
 
 all : main.c s21*.c utils.c 
-	$(GCC) $(CFLAGS) $^ -o test
+	$(GCC) $(CFLAGS) $^ -o test -lm
 
 test: 
 	./test
