@@ -1,13 +1,18 @@
-CFLAGS = -Werror -Wextra -Wall 
-GCC = gcc
+CFLAGS = -Werror -Wextra -Wall -std=c11
+CC = gcc
 
-all : main.c s21*.c utils.c 
-	$(GCC) $(CFLAGS) $^ -o test -lm
+all : s21_matrix.a
+	$(CC) $(GCC) main.c s21_matrix.a -o test
+object : utils.c s21*.c 
+	$(CC) $(CFLAGS) -c $^ 
 
-test: 
+s21_matrix.a : object
+	ar rcs s21_matrix.a *.o 
+
+test: all
 	./test
 
 clean:
-	rm -rf test
+	rm -rf test *.o s21*.a 
 
 rebuild : clean all
