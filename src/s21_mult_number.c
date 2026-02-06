@@ -2,7 +2,7 @@
 
 int s21_mult_number(matrix_t *A, double number, matrix_t *result){
     int flag = 0;
-    if (correct_matrix(A)){
+    if (s21_correct_matrix(A)){
         flag = 1;
     }
     if (!flag) {

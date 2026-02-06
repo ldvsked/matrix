@@ -6,7 +6,7 @@
 
 int s21_eq_matrix(matrix_t *A, matrix_t *B) {
     int flag = SUCCESS;
-    if (correct_matrix(A) || correct_matrix(B) || eq_sizes(A, B)) {
+    if (s21_correct_matrix(A) || s21_correct_matrix(B) || s21_eq_sizes(A, B)) {
         flag = FAILURE;
     }
     for (int i = 0; flag && i < A -> rows; i++) {

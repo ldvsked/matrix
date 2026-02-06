@@ -2,10 +2,10 @@
 
 int s21_sub_matrix(matrix_t *A, matrix_t *B, matrix_t *result){
     int flag = 0;
-    if (correct_matrix(A)|| correct_matrix(B)) {
+    if (s21_correct_matrix(A)|| s21_correct_matrix(B)) {
         flag = 1;
     }
-    if (!flag && eq_sizes(A, B)) {
+    if (!flag && s21_eq_sizes(A, B)) {
         flag = 2;
     }
     if (!flag) {
