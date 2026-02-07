@@ -1,6 +1,7 @@
 #include"s21_matrix.h"
 #include<math.h>
 #include<stdio.h>
+#include<stdlib.h>
 
 double s21_det_upper_row_without_column(matrix_t *A, int *pat_c, int crossed_row, int row, int count){
     double result = 0;
@@ -40,14 +41,25 @@ int s21_calc_complements(matrix_t *A, matrix_t *result){
     if (!flag && A->rows != A->columns) {
         flag = 2;
     }
+    int flag_1 = 0;
+    if (!flag && A->rows == 1){
+        flag_1 = 1;
+    }
     if (!flag){
         flag = s21_create_matrix(A->rows, A->columns, result);
     }
-    int pat_c[A->columns];
-    for (int i = 0; !flag && i < A->columns; i++){
+    if (!flag && flag_1) {
+        result->matrix[0][0] = 1;
+    }
+    int *pat_c = NULL;
+    if (!flag) {
+        pat_c = calloc(A->columns, sizeof(int));
+        if (!pat_c) flag = 1;
+    }
+    for (int i = 0; !flag && !flag_1 && i < A->columns; i++){
         pat_c[i] = 1;
-    };
-    for (int i = 0; !flag && i < A->rows; i++) {
+    }
+    for (int i = 0; !flag && !flag_1 && i < A->rows; i++) {
         for (int j = 0; j < A->columns; j++) {
             pat_c[j] = 0;
             int pow = 1;
@@ -58,6 +70,7 @@ int s21_calc_complements(matrix_t *A, matrix_t *result){
             pat_c[j] = 1;
         }
     }
+    if (pat_c) free(pat_c);
     return flag;
 }
 

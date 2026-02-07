@@ -1,8 +1,10 @@
 CFLAGS = -Werror -Wextra -Wall -std=c11
 CC = gcc
+CHECK_LIBS = -lcheck -lsubunit -pthread -lm
 
 all : s21_matrix.a
-	$(CC) $(GCC) main.c s21_matrix.a -o test
+	$(CC) $(GCC) ../tests/*.c s21_matrix.a -o test $(CHECK_LIBS)
+
 object : utils.c s21*.c 
 	$(CC) $(CFLAGS) -c $^ 
 
