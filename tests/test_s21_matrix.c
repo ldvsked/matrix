@@ -1557,7 +1557,7 @@ START_TEST(test_s21_calc_complements_zero_row) {
     
     // Проверяем несколько значений
     ck_assert_double_eq_tol(0.0, result.matrix[0][0], 1e-6);
-    ck_assert_double_eq_tol(0.0, result.matrix[1][1], 1e-6);
+    ck_assert_double_eq_tol(0.0, result.matrix[0][1], 1e-6);
     
     s21_remove_matrix(&A);
     s21_remove_matrix(&result);
@@ -1746,7 +1746,7 @@ START_TEST(test_s21_inverse_matrix_negative) {
     // det = (-1)*(-4) - (-2)*(-3) = 4 - 6 = -2
     ck_assert_double_eq_tol(2.0, result.matrix[0][0], 1e-6);   // -4/-2 = 2
     ck_assert_double_eq_tol(-1.0, result.matrix[0][1], 1e-6);  // 2/-2 = -1
-    ck_assert_double_eq_tol(1.5, result.matrix[1][0], 1e-6);   // -3/-2 = 1.5
+    ck_assert_double_eq_tol(-1.5, result.matrix[1][0], 1e-6);   // -3/-2 = 1.5
     ck_assert_double_eq_tol(0.5, result.matrix[1][1], 1e-6);  // -1/-2 = -0.5
     
     s21_remove_matrix(&A);
