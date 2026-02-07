@@ -17,4 +17,7 @@ test: all
 clean:
 	rm -rf test *.o s21*.a 
 
+valgrind: all
+	valgrind --tool=memcheck --leak-check=yes  ./test
+
 rebuild : clean all
