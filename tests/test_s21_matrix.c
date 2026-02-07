@@ -1,5 +1,6 @@
 #include <check.h>
 #include <math.h>
+#include <stdlib.h>
 
 #include "../src/s21_matrix.h"
 
@@ -80,6 +81,145 @@ START_TEST(test_s21_create_matrix_rectangular) {
 }
 END_TEST
 
+START_TEST(test_s21_create_matrix_zero_both) {
+  matrix_t m;
+  int result = s21_create_matrix(0, 0, &m);
+  ck_assert_int_eq(1, result);
+}
+END_TEST
+
+START_TEST(test_s21_remove_matrix_null) {
+  s21_remove_matrix(NULL);
+  ck_assert_int_eq(1, 1);
+}
+END_TEST
+
+START_TEST(test_s21_remove_matrix_double_free) {
+  matrix_t m;
+  int res = s21_create_matrix(2, 2, &m);
+  ck_assert_int_eq(0, res);
+
+  m.matrix[0][0] = 1.0;
+  m.matrix[0][1] = 2.0;
+  m.matrix[1][0] = 3.0;
+  m.matrix[1][1] = 4.0;
+
+  s21_remove_matrix(&m);
+  s21_remove_matrix(&m);
+
+  ck_assert_int_eq(m.rows, 0);
+  ck_assert_int_eq(m.columns, 0);
+}
+END_TEST
+
+START_TEST(test_s21_remove_matrix_matrix0_null) {
+  matrix_t m;
+  int res = s21_create_matrix(2, 2, &m);
+  ck_assert_int_eq(0, res);
+
+  free(m.matrix[0]);
+  m.matrix[0] = NULL;
+
+  s21_remove_matrix(&m);
+  ck_assert_int_eq(m.rows, 0);
+  ck_assert_int_eq(m.columns, 0);
+}
+END_TEST
+
+START_TEST(test_s21_remove_matrix_after_calc_complements) {
+  matrix_t A, result;
+  int res = s21_create_matrix(3, 3, &A);
+  ck_assert_int_eq(0, res);
+
+  A.matrix[0][0] = 1.0;
+  A.matrix[0][1] = 2.0;
+  A.matrix[0][2] = 3.0;
+  A.matrix[1][0] = 0.0;
+  A.matrix[1][1] = 4.0;
+  A.matrix[1][2] = 2.0;
+  A.matrix[2][0] = 5.0;
+  A.matrix[2][1] = 2.0;
+  A.matrix[2][2] = 1.0;
+
+  res = s21_calc_complements(&A, &result);
+  ck_assert_int_eq(0, res);
+
+  s21_remove_matrix(&A);
+  s21_remove_matrix(&result);
+
+  ck_assert_int_eq(A.rows, 0);
+  ck_assert_int_eq(result.rows, 0);
+}
+END_TEST
+
+START_TEST(test_s21_remove_matrix_after_inverse) {
+  matrix_t A, result;
+  int res = s21_create_matrix(2, 2, &A);
+  ck_assert_int_eq(0, res);
+
+  A.matrix[0][0] = 4.0;
+  A.matrix[0][1] = 7.0;
+  A.matrix[1][0] = 2.0;
+  A.matrix[1][1] = 6.0;
+
+  res = s21_inverse_matrix(&A, &result);
+  ck_assert_int_eq(0, res);
+
+  s21_remove_matrix(&A);
+  s21_remove_matrix(&result);
+
+  ck_assert_int_eq(A.rows, 0);
+  ck_assert_int_eq(result.rows, 0);
+}
+END_TEST
+
+START_TEST(test_s21_remove_matrix_after_mult) {
+  matrix_t A, B, result;
+  int res = s21_create_matrix(2, 2, &A);
+  ck_assert_int_eq(0, res);
+
+  res = s21_create_matrix(2, 2, &B);
+  ck_assert_int_eq(0, res);
+
+  A.matrix[0][0] = 1.0;
+  A.matrix[0][1] = 2.0;
+  A.matrix[1][0] = 3.0;
+  A.matrix[1][1] = 4.0;
+
+  B.matrix[0][0] = 5.0;
+  B.matrix[0][1] = 6.0;
+  B.matrix[1][0] = 7.0;
+  B.matrix[1][1] = 8.0;
+
+  res = s21_mult_matrix(&A, &B, &result);
+  ck_assert_int_eq(0, res);
+
+  s21_remove_matrix(&A);
+  s21_remove_matrix(&B);
+  s21_remove_matrix(&result);
+
+  ck_assert_int_eq(A.rows, 0);
+  ck_assert_int_eq(B.rows, 0);
+  ck_assert_int_eq(result.rows, 0);
+}
+END_TEST
+
+START_TEST(test_s21_remove_matrix_large_matrix) {
+  matrix_t m;
+  int res = s21_create_matrix(100, 100, &m);
+  ck_assert_int_eq(0, res);
+
+  for (int i = 0; i < 100; i++) {
+    for (int j = 0; j < 100; j++) {
+      m.matrix[i][j] = i + j;
+    }
+  }
+
+  s21_remove_matrix(&m);
+  ck_assert_int_eq(m.rows, 0);
+  ck_assert_int_eq(m.columns, 0);
+}
+END_TEST
 // =============== s21_eq_matrix ===============
 START_TEST(test_s21_eq_matrix_normal) {
   matrix_t A, B;
@@ -498,7 +638,47 @@ START_TEST(test_s21_sum_matrix_1x1) {
 }
 END_TEST
 
+// Добавь в существующие тесты - проверка разных комбинаций размеров
+START_TEST(test_s21_sum_matrix_different_rows_only) {
+  matrix_t A, B, result;
+  s21_create_matrix(2, 3, &A);
+  s21_create_matrix(3, 3, &B);  // Разные rows, одинаковые columns
+
+  int res = s21_sum_matrix(&A, &B, &result);
+  ck_assert_int_eq(2, res);  // Ошибка - разные размеры
+
+  s21_remove_matrix(&A);
+  s21_remove_matrix(&B);
+}
+END_TEST
+
+START_TEST(test_s21_sum_matrix_different_cols_only) {
+  matrix_t A, B, result;
+  s21_create_matrix(2, 3, &A);
+  s21_create_matrix(2, 4, &B);  // Одинаковые rows, разные columns
+
+  int res = s21_sum_matrix(&A, &B, &result);
+  ck_assert_int_eq(2, res);  // Ошибка - разные размеры
+
+  s21_remove_matrix(&A);
+  s21_remove_matrix(&B);
+}
+END_TEST
+
 // =============== s21_sub_matrix ===============
+START_TEST(test_s21_sub_matrix_different_both) {
+  matrix_t A, B, result;
+  s21_create_matrix(2, 3, &A);
+  s21_create_matrix(4, 5, &B);  // Разные и rows и columns
+
+  int res = s21_sub_matrix(&A, &B, &result);
+  ck_assert_int_eq(2, res);  // Ошибка - разные размеры
+
+  s21_remove_matrix(&A);
+  s21_remove_matrix(&B);
+}
+END_TEST
+
 START_TEST(test_s21_sub_matrix_normal) {
   matrix_t A, B, result;
   s21_create_matrix(2, 2, &A);
@@ -2002,6 +2182,7 @@ Suite *test_s21_matrix_suite(void) {
   tcase_add_test(tc_create_matrix, test_s21_create_matrix_null_result);
   tcase_add_test(tc_create_matrix, test_s21_create_matrix_square);
   tcase_add_test(tc_create_matrix, test_s21_create_matrix_rectangular);
+  tcase_add_test(tc_create_matrix, test_s21_create_matrix_zero_both);
 
   // Сравнение матриц
   TCase *tc_eq_matrix = tcase_create("eq_matrix");
@@ -2028,6 +2209,8 @@ Suite *test_s21_matrix_suite(void) {
   tcase_add_test(tc_sum_matrix, test_s21_sum_matrix_zero_result);
   tcase_add_test(tc_sum_matrix, test_s21_sum_matrix_large);
   tcase_add_test(tc_sum_matrix, test_s21_sum_matrix_1x1);
+  tcase_add_test(tc_sum_matrix, test_s21_sum_matrix_different_rows_only);
+  tcase_add_test(tc_sum_matrix, test_s21_sum_matrix_different_cols_only);
 
   // Вычитание матриц
   TCase *tc_sub_matrix = tcase_create("sub_matrix");
@@ -2041,6 +2224,7 @@ Suite *test_s21_matrix_suite(void) {
   tcase_add_test(tc_sub_matrix, test_s21_sub_matrix_rectangular);
   tcase_add_test(tc_sub_matrix, test_s21_sub_matrix_same_matrix);
   tcase_add_test(tc_sub_matrix, test_s21_sub_matrix_1x1);
+  tcase_add_test(tc_sub_matrix, test_s21_sub_matrix_different_both);
 
   // Умножение на число
   TCase *tc_mult_number = tcase_create("mult_number");
@@ -2119,6 +2303,18 @@ Suite *test_s21_matrix_suite(void) {
   tcase_add_test(tc_inverse_matrix, test_s21_inverse_matrix_fractional);
   tcase_add_test(tc_inverse_matrix, test_s21_inverse_matrix_negative);
   tcase_add_test(tc_inverse_matrix, test_s21_inverse_matrix_check_product);
+
+  TCase *tc_remove_matrix = tcase_create("remove_matrix");
+  tcase_add_test(tc_remove_matrix, test_s21_remove_matrix_null);
+  tcase_add_test(tc_remove_matrix, test_s21_remove_matrix_double_free);
+  tcase_add_test(tc_remove_matrix, test_s21_remove_matrix_matrix0_null);
+  tcase_add_test(tc_remove_matrix,
+                 test_s21_remove_matrix_after_calc_complements);
+  tcase_add_test(tc_remove_matrix, test_s21_remove_matrix_after_inverse);
+  tcase_add_test(tc_remove_matrix, test_s21_remove_matrix_after_mult);
+  tcase_add_test(tc_remove_matrix, test_s21_remove_matrix_large_matrix);
+
+  suite_add_tcase(s, tc_remove_matrix);
 
   // Добавляем все кейсы в сьют
   suite_add_tcase(s, tc_create_matrix);
