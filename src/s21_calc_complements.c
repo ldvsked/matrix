@@ -19,16 +19,16 @@ double s21_det_upper_row_without_column(matrix_t *A, int *pat_c,
       flag = 1;
     }
     if (pat_c[j] && count != 1) {
-      pat_c[j] = 0;  // вычеркнули стобец
+      pat_c[j] = 0;
       int pow = 1;
-      if ((j - count_crossed) % 2 != 0) {  // всегда по верхней строке
+      if ((j - count_crossed) % 2 != 0) {
         pow = -1;
       }
       double plus = pow * A->matrix[row][j] *
                     s21_det_upper_row_without_column(A, pat_c, crossed_row,
                                                      row + 1, count - 1);
       result += plus;
-      pat_c[j] = 1;  // вернули столбец
+      pat_c[j] = 1;
     } else {
       count_crossed++;
     }
@@ -58,7 +58,9 @@ int s21_calc_complements(matrix_t *A, matrix_t *result) {
   int *pat_c = NULL;
   if (!flag) {
     pat_c = calloc(A->columns, sizeof(int));
-    if (!pat_c) flag = 1;
+    if (!pat_c) {
+      flag = 1;
+    }
   }
   for (int i = 0; !flag && !flag_1 && i < A->columns; i++) {
     pat_c[i] = 1;
@@ -75,6 +77,8 @@ int s21_calc_complements(matrix_t *A, matrix_t *result) {
       pat_c[j] = 1;
     }
   }
-  if (pat_c) free(pat_c);
+  if (pat_c) {
+    free(pat_c);
+  }
   return flag;
 }
