@@ -1,13 +1,13 @@
 #include <math.h>
 
-#include "s21_matrix.h"
+#include "my_matrix.h"
 
 #define SUCCESS 1
 #define FAILURE 0
 
-int s21_eq_matrix(matrix_t *A, matrix_t *B) {
+int my_eq_matrix(matrix_t *A, matrix_t *B) {
   int flag = SUCCESS;
-  if (s21_correct_matrix(A) || s21_correct_matrix(B) || s21_eq_sizes(A, B)) {
+  if (my_correct_matrix(A) || my_correct_matrix(B) || my_eq_sizes(A, B)) {
     flag = FAILURE;
   }
   for (int i = 0; flag && i < A->rows; i++) {

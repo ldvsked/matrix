@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "s21_matrix.h"
+#include "my_matrix.h"
 
-void s21_remove_matrix(matrix_t *A) {
+void my_remove_matrix(matrix_t *A) {
   if (A != NULL) {
     if (A->matrix != NULL) {
       if (A->matrix[0] != NULL) {

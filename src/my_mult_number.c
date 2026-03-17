@@ -1,12 +1,12 @@
-#include "s21_matrix.h"
+#include "my_matrix.h"
 
-int s21_mult_number(matrix_t *A, double number, matrix_t *result) {
+int my_mult_number(matrix_t *A, double number, matrix_t *result) {
   int flag = 0;
-  if (s21_correct_matrix(A)) {
+  if (my_correct_matrix(A)) {
     flag = 1;
   }
   if (!flag) {
-    flag = s21_create_matrix(A->rows, A->columns, result);
+    flag = my_create_matrix(A->rows, A->columns, result);
   }
   for (int i = 0; !flag && i < A->rows; i++) {
     for (int j = 0; j < A->columns; j++) {
